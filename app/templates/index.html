@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Личная библиотека</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Мягкий эффект стекла для светлого фона */
+    .glass { 
+      background: rgba(255, 255, 255, 0.8); 
+      backdrop-filter: blur(12px); 
+      -webkit-backdrop-filter: blur(12px);
+    }
+    /* Кастомный скроллбар в тон дизайну */
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 9999px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    
+    /* Плавные переходы для интерактивных элементов */
+    .transition-all-200 { transition: all 0.2s ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f8fafc] text-slate-900 font-sans selection:bg-indigo-100 selection:text-indigo-900">
+  
+  <div class="fixed inset-0 pointer-events-none overflow-hidden">
+    <div class="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-indigo-500/5 rounded-full blur-[120px]"></div>
+    <div class="absolute top-[20%] -right-[5%] w-[30%] h-[30%] bg-sky-500/5 rounded-full blur-[100px]"></div>
+  </div>
+
+  <div class="relative mx-auto max-w-7xl p-4 md:p-8">
+    <header class="glass mb-8 rounded-3xl border border-slate-200/60 p-8 shadow-sm">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-3xl">
+          <p class="mb-3 inline-flex rounded-full bg-indigo-50 px-4 py-1 text-xs font-bold uppercase tracking-wider text-indigo-600">
+            Smart Library v2.0
+          </p>
+          <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 md:text-5xl">Личная библиотека</h1>
+          <p class="mt-4 text-lg text-slate-500 leading-relaxed">
+            Ваше пространство для книг, отзывов и PDF-заметок. Храните коллекцию в чистоте и порядке.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button id="download-report" class="rounded-2xl bg-white border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50 active:scale-95">
+            Экспорт в CSV
+          </button>
+          <button onclick="document.getElementById('book-form').scrollIntoView({behavior:'smooth'})" class="rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition-all hover:bg-indigo-700 hover:-translate-y-0.5 active:scale-95">
+            Добавить книгу
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="stats-grid"></section>
+
+    <section class="mb-8 grid gap-8 xl:grid-cols-[380px,1fr]">
+      <aside class="glass sticky top-8 h-fit rounded-3xl border border-slate-200/60 p-6 shadow-sm">
+        <div class="mb-6 flex items-center justify-between">
+          <h2 class="text-xl font-bold tracking-tight">Новая книга</h2>
+          <div class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></div>
+        </div>
+
+        <form id="book-form" class="space-y-4">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-400 uppercase ml-1">Основная информация</label>
+            <input name="title" required placeholder="Название книги" class="w-full rounded-2xl border border-slate-100 bg-white px-4 py-3 outline-none transition-all focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 shadow-sm" />
+            <input name="author" required placeholder="Автор" class="w-full rounded-2xl border border-slate-100 bg-white px-4 py-3 outline-none transition-all focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 shadow-sm" />
+          </div>
+          
+          <div class="grid grid-cols-2 gap-3">
+            <input name="genre" placeholder="Жанр" class="rounded-2xl border border-slate-100 bg-white px-4 py-3 outline-none transition-all focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 shadow-sm" />
+            <input name="year" type="number" placeholder="Год" class="rounded-2xl border border-slate-100 bg-white px-4 py-3 outline-none transition-all focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 shadow-sm" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <select name="status" class="rounded-2xl border border-slate-100 bg-white px-4 py-3 outline-none transition-all focus:border-indigo-500 shadow-sm cursor-pointer">
+              <option value="planned">В планах</option>
+              <option value="reading">Читаю</option>
+              <option value="finished">Прочитано</option>
+            </select>
+            <input name="rating" type="number" min="0" max="5" step="0.1" placeholder="Рейтинг 0–5" class="rounded-2xl border border-slate-100 bg-white px-4 py-3 outline-none transition-all focus:border-indigo-500 shadow-sm" />
+          </div>
+
+          <textarea name="review" rows="3" placeholder="Ваши мысли о книге..." class="w-full rounded-2xl border border-slate-100 bg-white px-4 py-3 outline-none transition-all focus:border-indigo-500 shadow-sm"></textarea>
+
+          <div class="space-y-4 rounded-2xl bg-slate-50/50 border border-slate-100 p-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Обложка</label>
+              <input name="cover" type="file" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 uppercase mb-2">PDF файл</label>
+              <input name="pdf" type="file" accept=".pdf" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full rounded-2xl bg-slate-900 px-4 py-4 font-bold text-white shadow-lg transition-all hover:bg-slate-800 active:scale-[0.98]">
+            Сохранить в базу
+          </button>
+        </form>
+      </aside>
+
+      <main class="space-y-6">
+        <div class="glass rounded-3xl border border-slate-200/60 p-6 shadow-sm">
+          <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <h2 class="text-xl font-bold tracking-tight">Библиотека</h2>
+            <div class="grid gap-3 sm:grid-cols-3 w-full lg:w-auto">
+              <input id="search-input" placeholder="Поиск..." class="rounded-xl border border-slate-100 bg-white px-4 py-2.5 text-sm outline-none focus:border-indigo-500 shadow-sm" />
+              <select id="status-filter" class="rounded-xl border border-slate-100 bg-white px-4 py-2.5 text-sm outline-none focus:border-indigo-500 shadow-sm">
+                <option value="">Все статусы</option>
+                <option value="planned">В планах</option>
+                <option value="reading">Читаю</option>
+                <option value="finished">Прочитано</option>
+              </select>
+              <select id="sort-select" class="rounded-xl border border-slate-100 bg-white px-4 py-2.5 text-sm outline-none focus:border-indigo-500 shadow-sm">
+                <option value="created_at">Новинки</option>
+                <option value="rating">Топ рейтинга</option>
+                <option value="title">А–Я</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <section id="books-grid" class="grid gap-6 sm:grid-cols-2 2xl:grid-cols-3"></section>
+      </main>
+    </section>
+  </div>
+
+  <div id="highlight-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-[32px] bg-white shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 px-8 py-6">
+        <h3 id="modal-title" class="text-xl font-bold text-slate-900">Выделения</h3>
+        <button onclick="closeModal()" class="rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+      <div id="modal-content" class="scrollbar-thin max-h-[calc(90vh-120px)] overflow-y-auto p-8 space-y-4"></div>
+    </div>
+  </div>
+
+  <script>
+    /* Логика остается прежней, но адаптирована под новые классы */
+    const statsGrid = document.getElementById('stats-grid');
+    const booksGrid = document.getElementById('books-grid');
+    const form = document.getElementById('book-form');
+    const searchInput = document.getElementById('search-input');
+    const statusFilter = document.getElementById('status-filter');
+    const sortSelect = document.getElementById('sort-select');
+    const modal = document.getElementById('highlight-modal');
+    const modalContent = document.getElementById('modal-content');
+    const modalTitle = document.getElementById('modal-title');
+
+    function statusLabel(status) {
+      return ({ planned: 'В планах', reading: 'Читаю', finished: 'Прочитано' })[status] || status;
+    }
+
+    function starMarkup(rating) {
+      const full = Math.round(Number(rating || 0));
+      return Array.from({length: 5}, (_, i) => `<span class="${i < full ? 'text-amber-400' : 'text-slate-200'}">★</span>`).join('');
+    }
+
+    async function loadStats() {
+      const res = await fetch('/api/stats');
+      const data = await res.json();
+      const items = [
+        ['Книг в базе', data.total_books],
+        ['В процессе', data.reading_now],
+        ['Завершено', data.finished],
+        ['Средний балл', (data.avg_rating || 0).toFixed(1)],
+      ];
+      statsGrid.innerHTML = items.map(([label, value]) => `
+        <div class="glass rounded-3xl border border-slate-200/60 p-6 shadow-sm">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">${label}</p>
+          <p class="mt-2 text-3xl font-black text-slate-900">${value}</p>
+        </div>
+      `).join('');
+    }
+
+    async function loadBooks() {
+      const query = new URLSearchParams({
+        sort_by: sortSelect.value,
+        order: sortSelect.value === 'title' || sortSelect.value === 'author' ? 'asc' : 'desc',
+      });
+      if (searchInput.value.trim()) query.set('query', searchInput.value.trim());
+      if (statusFilter.value) query.set('status', statusFilter.value);
+
+      const res = await fetch('/api/books?' + query.toString());
+      const books = await res.json();
+      booksGrid.innerHTML = books.length ? books.map(bookCard).join('') : `
+        <div class="col-span-full py-20 text-center">
+          <div class="mx-auto w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+             <span class="text-2xl">📚</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900">Библиотека пуста</h3>
+          <p class="text-slate-500">Попробуйте добавить книгу или изменить фильтры.</p>
+        </div>`;
+    }
+
+    function bookCard(book) {
+      return `
+      <article class="group relative flex flex-col bg-white rounded-[32px] border border-slate-100 p-5 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1">
+        <div class="flex gap-5">
+          <div class="relative h-40 w-28 shrink-0 overflow-hidden rounded-2xl shadow-md">
+            <img src="${book.cover_path || 'https://placehold.co/160x220/e2e8f0/64748b?text=Book'}" alt="${book.title}" class="h-full w-full object-cover transition-transform group-hover:scale-105" />
+          </div>
+          <div class="min-w-0 flex-1 py-1">
+            <div class="flex items-start justify-between gap-2">
+              <span class="inline-block rounded-lg bg-indigo-50 px-2 py-1 text-[10px] font-bold uppercase text-indigo-600">${statusLabel(book.status)}</span>
+              <div class="flex text-sm">${starMarkup(book.rating)}</div>
+            </div>
+            <h3 class="mt-3 truncate text-lg font-bold text-slate-900">${book.title}</h3>
+            <p class="text-sm font-medium text-slate-500">${book.author}</p>
+            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold text-slate-400 uppercase tracking-tight">
+              <span>${book.genre || 'Без жанра'}</span>
+              <span>${book.year || '—'} год</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-5 flex-1 rounded-2xl bg-slate-50/70 p-4 text-xs italic leading-relaxed text-slate-600 border border-slate-100/50">
+          "${book.review || 'Нет отзыва...'}"
+        </div>
+
+        <div class="mt-5 flex items-center gap-2">
+          <button onclick="openHighlights(${book.id}, '${escapeHtml(book.title)}')" class="flex-1 rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white transition-all hover:bg-slate-800">
+            Заметки PDF (${book.highlights.length})
+          </button>
+          <button onclick="removeBook(${book.id})" class="rounded-xl bg-white border border-slate-200 p-2.5 text-slate-400 transition-all hover:text-rose-500 hover:border-rose-100 hover:bg-rose-50">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      </article>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replaceAll("'", '&#39;').replaceAll('"', '&quot;');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const res = await fetch('/api/books', { method: 'POST', body: fd });
+      if (!res.ok) {
+        const error = await res.json();
+        alert(error.detail || 'Ошибка');
+        return;
+      }
+      form.reset();
+      await Promise.all([loadBooks(), loadStats()]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    async function openHighlights(bookId, title) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      modalTitle.textContent = title;
+      modalContent.innerHTML = '<div class="flex justify-center py-10"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div></div>';
+      
+      const res = await fetch(`/api/books/${bookId}/highlights`);
+      const items = await res.json();
+      
+      if (!items.length) {
+        modalContent.innerHTML = '<div class="text-center py-10 text-slate-400">Нет выделений в PDF</div>';
+        return;
+      }
+      
+      modalContent.innerHTML = items.map(item => `
+        <div class="rounded-2xl border border-slate-100 bg-slate-50/30 p-5">
+          <div class="mb-3 flex items-center justify-between">
+            <span class="rounded-lg bg-white px-3 py-1 text-[10px] font-black uppercase text-slate-400 border border-slate-100 shadow-sm">Стр. ${item.page}</span>
+          </div>
+          <textarea id="text-${item.id}" class="mb-3 min-h-[100px] w-full rounded-xl border-none bg-white p-4 text-sm shadow-sm ring-1 ring-slate-100 focus:ring-2 focus:ring-indigo-500 outline-none">${item.text}</textarea>
+          <textarea id="note-${item.id}" class="mb-4 min-h-[60px] w-full rounded-xl border-none bg-indigo-50/30 p-4 text-sm italic shadow-inner outline-none" placeholder="Добавить комментарий...">${item.note || ''}</textarea>
+          <button onclick="saveHighlight(${item.id})" class="w-full rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 transition-colors">Сохранить изменения</button>
+        </div>
+      `).join('');
+    }
+
+    async function saveHighlight(id) {
+      const text = document.getElementById(`text-${id}`).value;
+      const note = document.getElementById(`note-${id}`).value;
+      const res = await fetch(`/api/highlights/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, note })
+      });
+      if (res.ok) {
+        alert('Сохранено');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function removeBook(id) {
+      if (!confirm('Удалить?')) return;
+      await fetch(`/api/books/${id}`, { method: 'DELETE' });
+      await Promise.all([loadBooks(), loadStats()]);
+    }
+
+    searchInput.addEventListener('input', loadBooks);
+    statusFilter.addEventListener('change', loadBooks);
+    sortSelect.addEventListener('change', loadBooks);
+    document.getElementById('download-report').addEventListener('click', () => { window.location.href = '/api/report'; });
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    loadStats();
+    loadBooks();
+  </script>
+</body>
+</html>
